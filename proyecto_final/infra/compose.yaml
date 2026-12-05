@@ -1,0 +1,73 @@
+# Basado en tools/fleet/docker-compose.yml del curso 4201327.
+name: soilsense-l4f
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0.20
+    ports:
+      - "127.0.0.1:${MQTT_PORT:-1883}:1883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto-data:/mosquitto/data
+    healthcheck:
+      test: ["CMD", "mosquitto_pub", "-h", "127.0.0.1", "-t", "healthcheck", "-m", "ok", "-q", "1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  influxdb:
+    image: influxdb:2.7.11
+    ports:
+      - "127.0.0.1:${INFLUX_PORT:-8086}:8086"
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: ${INFLUX_ADMIN_USER:-soilsense-admin}
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUX_ADMIN_PASSWORD:?Completa INFLUX_ADMIN_PASSWORD}
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUX_TOKEN:?Completa INFLUX_TOKEN}
+      DOCKER_INFLUXDB_INIT_ORG: ${INFLUX_ORG:-greenfield}
+      DOCKER_INFLUXDB_INIT_BUCKET: ${INFLUX_BUCKET:-soilsense}
+      DOCKER_INFLUXDB_INIT_RETENTION: 720h
+    volumes:
+      - influx-data:/var/lib/influxdb2
+      - influx-config:/etc/influxdb2
+    healthcheck:
+      test: ["CMD", "influx", "ping", "--host", "http://127.0.0.1:8086"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+  telegraf:
+    image: telegraf:1.33.0
+    depends_on:
+      mosquitto:
+        condition: service_healthy
+      influxdb:
+        condition: service_healthy
+    environment:
+      INFLUX_TOKEN: ${INFLUX_TOKEN:?Completa INFLUX_TOKEN}
+      INFLUX_ORG: ${INFLUX_ORG:-greenfield}
+      INFLUX_BUCKET: ${INFLUX_BUCKET:-soilsense}
+    volumes:
+      - ./telegraf/telegraf.conf:/etc/telegraf/telegraf.conf:ro
+  grafana:
+    image: grafana/grafana:11.4.0
+    depends_on:
+      influxdb:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Completa GRAFANA_ADMIN_PASSWORD}
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/soilsense-fleet.json
+      INFLUX_TOKEN: ${INFLUX_TOKEN:?Completa INFLUX_TOKEN}
+      INFLUX_ORG: ${INFLUX_ORG:-greenfield}
+      INFLUX_BUCKET: ${INFLUX_BUCKET:-soilsense}
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+volumes:
+  mosquitto-data:
+  influx-data:
+  influx-config:
+  grafana-data:

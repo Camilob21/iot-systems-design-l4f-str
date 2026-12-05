@@ -1,0 +1,11 @@
+nodes:
+  - id: s
+    role: sensor_server
+    host: null
+    port: 5683
+    resources: [env/temp, sys/health, act/valve]
+  - id: c
+    role: mesh_client
+    host: null
+    port: 5690
+    resources: [sys/health]

@@ -1,0 +1,29 @@
+mainmenu "SoilSense L4F"
+
+source "Kconfig.zephyr"
+
+choice L4F_NODE_ROLE
+	prompt "L4F node role"
+	default L4F_NODE_CLIENT
+
+config L4F_NODE_SERVER
+	bool "S: real MAX6675, LED and health"
+
+config L4F_NODE_CLIENT
+	bool "C: OpenThread CLI and health"
+
+endchoice
+
+config L4F_HEALTH_PORT
+	int "UDP health service port on C"
+	range 1024 65535
+	default 5690
+
+config L4F_OBSERVE
+	bool "Enable optional CoAP Observe"
+	default n
+
+config L4F_HEALTH_PERIOD_S
+	int "Health Observe interval in seconds"
+	range 1 3600
+	default 60

@@ -1,0 +1,207 @@
+{
+  "uid": "soilsense-fleet",
+  "title": "SoilSense · Flota",
+  "schemaVersion": 39,
+  "editable": false,
+  "tags": [
+    "soilsense"
+  ],
+  "timezone": "browser",
+  "refresh": "10s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "source",
+        "label": "Fuente de datos",
+        "type": "custom",
+        "query": "real,simulated",
+        "current": {
+          "text": "real",
+          "value": "real",
+          "selected": true
+        },
+        "options": [
+          {
+            "text": "real",
+            "value": "real",
+            "selected": true
+          },
+          {
+            "text": "simulated",
+            "value": "simulated",
+            "selected": false
+          }
+        ]
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Última temperatura de S (°C) y hora de recepción",
+      "type": "table",
+      "description": "La edad de la muestra incluye el Max-Age de CoAP cuando está disponible.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "soilsense-influx"
+      },
+      "gridPos": {
+        "w": 12,
+        "h": 6,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "soilsense-influx"
+          },
+          "refId": "A",
+          "query": "import \"join\"\n\ntemperature = from(bucket: v.defaultBucket)\n  |> range(start: -30s)\n  |> filter(fn: (r) => r._measurement == \"env\" and r.source == \"${source}\" and (if \"${source}\" == \"real\" then r.namespace == \"soilsense\" else r.namespace == \"soilsense-sim\"))\n  |> filter(fn: (r) => r.node == \"s\" and (r._field == \"t\" or r._field == \"sample_age_s\"))\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> filter(fn: (r) => exists r.t)\n  |> map(fn: (r) => ({r with age_s: float(v: int(v: now()) - int(v: r._time)) / 1000000000.0 + (if exists r.sample_age_s then r.sample_age_s else 0.0)}))\n  |> filter(fn: (r) => r.age_s >= 0.0 and r.age_s < 30.0)\n  |> last(column: \"t\")\n  |> group()\n\nvalid = from(bucket: v.defaultBucket)\n  |> range(start: -20s)\n  |> filter(fn: (r) => r._measurement == \"status\" and r._field == \"sensor_valid\" and r.node == \"s\" and r.source == \"${source}\" and (if \"${source}\" == \"real\" then r.namespace == \"soilsense\" else r.namespace == \"soilsense-sim\"))\n  |> last()\n  |> filter(fn: (r) => r._value == 1.0)\n  |> group()\n\njoin.inner(left: temperature, right: valid, on: (l, r) => l.node == r.node, as: (l, r) => ({l with node: r.node}))\n  |> keep(columns: [\"_time\", \"t\", \"age_s\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Sin datos"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "title": "Estado de S y C",
+      "type": "table",
+      "description": "El estado vuelve a desconocido si el bridge deja de actualizarlo. BR y RCP son infraestructura.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "soilsense-influx"
+      },
+      "gridPos": {
+        "w": 12,
+        "h": 6,
+        "x": 12,
+        "y": 0
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "soilsense-influx"
+          },
+          "refId": "A",
+          "query": "import \"array\"\n\nunknown = array.from(rows: [\n  {node: \"s\", _time: time(v: 0), node_state: \"unknown\", sensor: \"unknown\", last_health_at: \"\"},\n  {node: \"c\", _time: time(v: 0), node_state: \"unknown\", sensor: \"not_present\", last_health_at: \"\"}\n])\n\nactual = from(bucket: v.defaultBucket)\n  |> range(start: -20s)\n  |> filter(fn: (r) => r._measurement == \"status\" and r.source == \"${source}\" and (if \"${source}\" == \"real\" then r.namespace == \"soilsense\" else r.namespace == \"soilsense-sim\"))\n  |> filter(fn: (r) => (r.node == \"s\" or r.node == \"c\") and (r._field == \"node_state\" or r._field == \"sensor\" or r._field == \"last_health_at\"))\n  |> pivot(rowKey: [\"_time\", \"node\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> map(fn: (r) => ({r with last_health_at: if exists r.last_health_at then r.last_health_at else \"\"}))\n  |> keep(columns: [\"_time\", \"node\", \"node_state\", \"sensor\", \"last_health_at\"])\n\nunion(tables: [unknown, actual])\n  |> group(columns: [\"node\"])\n  |> sort(columns: [\"_time\"], desc: true)\n  |> limit(n: 1)\n  |> group()\n  |> keep(columns: [\"node\", \"node_state\", \"sensor\", \"last_health_at\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Sin datos"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "title": "Histórico térmico",
+      "type": "timeseries",
+      "description": "°C. Los intervalos sin muestras quedan vacíos.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "soilsense-influx"
+      },
+      "gridPos": {
+        "w": 24,
+        "h": 8,
+        "x": 0,
+        "y": 6
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "soilsense-influx"
+          },
+          "refId": "A",
+          "query": "from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"env\" and r.source == \"${source}\" and (if \"${source}\" == \"real\" then r.namespace == \"soilsense\" else r.namespace == \"soilsense-sim\"))\n  |> filter(fn: (r) => r.node == \"s\" and r._field == \"t\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: true)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "title": "Última salud y diagnóstico de S y C",
+      "type": "table",
+      "description": "Uptime en segundos.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "soilsense-influx"
+      },
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 0,
+        "y": 14
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "soilsense-influx"
+          },
+          "refId": "A",
+          "query": "from(bucket: v.defaultBucket)\n  |> range(start: -150s)\n  |> filter(fn: (r) => r._measurement == \"health\" and r.source == \"${source}\" and (if \"${source}\" == \"real\" then r.namespace == \"soilsense\" else r.namespace == \"soilsense-sim\"))\n  |> filter(fn: (r) => r._field == \"role\" or r._field == \"sensor\" or r._field == \"ver\" or r._field == \"up\")\n  |> last()\n  |> pivot(rowKey: [\"_time\", \"node\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> group()\n  |> keep(columns: [\"node\", \"_time\", \"role\", \"sensor\", \"up\", \"ver\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Sin datos"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "title": "RSSI válido y batería SIMULADA",
+      "type": "table",
+      "description": "La batería es un dato simulado incluso con fuente real.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "soilsense-influx"
+      },
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 12,
+        "y": 14
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "soilsense-influx"
+          },
+          "refId": "A",
+          "query": "from(bucket: v.defaultBucket)\n  |> range(start: -150s)\n  |> filter(fn: (r) => r._measurement == \"health\" and r.source == \"${source}\" and (if \"${source}\" == \"real\" then r.namespace == \"soilsense\" else r.namespace == \"soilsense-sim\"))\n  |> filter(fn: (r) => r._field == \"rssi\" or r._field == \"rssi_valid\" or r._field == \"batt\" or r._field == \"batt_sim\")\n  |> pivot(rowKey: [\"_time\", \"node\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> filter(fn: (r) => exists r.batt)\n  |> last(column: \"batt\")\n  |> map(fn: (r) => ({r with rssi_dbm: if r.rssi_valid == 1.0 then string(v: r.rssi) else \"sin enlace válido\", batt_simulada_mv: r.batt}))\n  |> group()\n  |> keep(columns: [\"node\", \"_time\", \"rssi_dbm\", \"batt_simulada_mv\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Sin datos"
+        },
+        "overrides": []
+      }
+    }
+  ]
+}

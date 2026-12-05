@@ -1,0 +1,23 @@
+# Estado y credenciales locales
+.env
+!.env.example
+*.local.yaml
+local.conf
+*dataset*.hex
+*secret*
+!docs/ADR/10-secretos.md
+*.key
+*.log
+
+# Entornos, compilación y servicios
+.venv/
+*.egg-info/
+.west/
+build/
+deps/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+.host-data/

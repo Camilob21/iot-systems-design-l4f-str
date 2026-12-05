@@ -1,0 +1,5 @@
+# Inventario físico. Los artefactos de build siguen en directorios por rol.
+s: {model: null, console_type: null, flash_port: null, console_port: null}
+c: {model: null, console_type: null, flash_port: null, console_port: null}
+br: {model: null, console_type: null, flash_port: null, console_port: null}
+rcp: {model: null, console_type: null, flash_port: null, console_port: null}

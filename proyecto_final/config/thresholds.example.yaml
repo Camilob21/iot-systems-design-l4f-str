@@ -1,0 +1,13 @@
+polling:
+  mode: poll
+  env_s: 5
+  health_s: 30
+  poll_stale_after_s: 30
+  observe_stale_after_s: 90
+temperature:
+  high_c: 30.0
+  clear_c: 28.0
+  consecutive_samples: 2
+health:
+  expected_period_s: 60
+  offline_after_s: 150
