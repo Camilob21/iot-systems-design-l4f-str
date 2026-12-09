@@ -1,6 +1,18 @@
-# IoT Systems Design — Equipo L4F (Los4Fantasticos)
+# IoT Systems Design & Real-Time Systems — Equipo L4F (Los4Fantasticos)
 
-Repositorio del equipo para **Desarrollo de Sistemas IoT** (4201327), Universidad Nacional de Colombia, 2026-2.
+Repositorio académico correspondiente a las asignaturas de **Desarrollo de Sistemas IoT** (4201327) y **Sistemas en Tiempo Real (STR)** (4101137), Universidad Nacional de Colombia, 2026-2.
+
+## Integrantes por asignatura
+
+| Integrante | Desarrollo de Sistemas IoT | Sistemas en Tiempo Real |
+|---|:---:|:---:|
+| Nicolas Castaño | Sí | — |
+| Oscar Andres Tepud | Sí | — |
+| Anderson Kaleth Angel | Sí | — |
+| Camilo Obando | Sí | Sí |
+| Camilo Yela | — | Sí |
+
+### Desarrollo de Sistemas IoT (4201327)
 
 | Integrante | Labs 1–4 | Labs 5–8 |
 |---|---|---|
@@ -8,6 +20,26 @@ Repositorio del equipo para **Desarrollo de Sistemas IoT** (4201327), Universida
 | Oscar Andres Tepud | Pareja 1 | Equipo |
 | Anderson Kaleth Angel | Pareja 2 | Equipo |
 | Camilo Obando | Pareja 2 | Equipo |
+
+### Sistemas en Tiempo Real (4101137)
+
+Integrantes del componente de Sistemas en Tiempo Real del proyecto final integrador.
+
+| Integrante | Participación |
+|---|---|
+| Camilo Obando | Sistemas en Tiempo Real e IoT |
+| Camilo Yela | Sistemas en Tiempo Real |
+
+**Nota para los docentes:** Camilo Yela participa exclusivamente en la asignatura de Sistemas en Tiempo Real (STR), mientras que Camilo Obando participa en ambas asignaturas. Los demás integrantes pertenecen al equipo de Desarrollo de Sistemas IoT. Esta distinción se establece para efectos de evaluación y asignación de las respectivas calificaciones.
+
+## Proyecto final integrador — SoilSense Smart Alert
+
+El proyecto final integra los conocimientos y desarrollos de ambas asignaturas:
+
+- **Desarrollo de Sistemas IoT:** adquisición de datos mediante sensores, comunicación entre dispositivos, conectividad y monitoreo de variables.
+- **Sistemas en Tiempo Real:** gestión temporal de eventos, procesamiento de alertas y respuesta del sistema ante condiciones críticas.
+
+El componente de Sistemas en Tiempo Real del proyecto final corresponde a los estudiantes **Camilo Obando y Camilo Yela**.
 
 ## Organización
 
@@ -26,6 +58,11 @@ Cada DDR sigue la [plantilla del curso](https://github.com/saacifuentesmu/420132
 La copia del firmware del workspace del equipo está en [`firmware/`](firmware/README.md), organizada por laboratorio e incluyendo la variante de sensores para el Lab 5. El código base y las guías provienen del [repo del curso](https://github.com/saacifuentesmu/4201327-iot_systems_design). Las instrucciones de compilación y las diferencias entre versiones están en el README de firmware.
 
 Para la entrega hasta el **Lab 5**, consultar los dos DDR de pareja (Labs 1–4) y el DDR del equipo (Lab 5). Las fotos y las transcripciones incluidas en los DDR conservan su contexto; el [inventario de datos](datos/README.md) precisa qué archivos de consola están disponibles y qué registros originales faltan.
+
+## Repositorios de referencia
+
+- [Desarrollo de Sistemas IoT — 4201327](https://github.com/saacifuentesmu/4201327-iot_systems_design).
+- [Sistemas en Tiempo Real — 4101137](https://github.com/saacifuentesmu/4101137-real-time-systems).
 
 ## Reglas
 
