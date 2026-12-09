@@ -27,3 +27,20 @@ config L4F_HEALTH_PERIOD_S
 	int "Health Observe interval in seconds"
 	range 1 3600
 	default 60
+
+config L4F_RT_ALARM
+	bool "Local periodic temperature alarm on S"
+	depends on L4F_NODE_SERVER && GPIO && LOG_MODE_DEFERRED && !LOG_BLOCK_IN_THREAD
+	default n
+	help
+	  Evaluate the server's published temperature without waiting for the
+	  network. Requires an active-high l4f-alarm-led devicetree alias on a
+	  dedicated external GPIO and non-blocking deferred logging.
+
+config L4F_RT_ALARM_DIAGNOSTICS
+	bool "Local alarm timing statistics in the shell"
+	depends on L4F_RT_ALARM && SHELL
+	default n
+	help
+	  Collect additional timing maxima and expose the rt_alarm_stats command.
+	  This is local diagnostics only; it does not change the network API.

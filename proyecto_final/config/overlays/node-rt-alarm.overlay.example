@@ -1,0 +1,16 @@
+/* Copy to a new board-specific overlay only after validating a dedicated 3.3 V GPIO. */
+#include <zephyr/dt-bindings/gpio/gpio.h>
+
+/ {
+    aliases {
+        l4f-alarm-led = &l4f_alarm_led;
+    };
+
+    l4f-alarm-leds {
+        compatible = "gpio-leds";
+
+        l4f_alarm_led: alarm-led {
+            gpios = <&gpio0 VERIFIED_ALARM_GPIO GPIO_ACTIVE_HIGH>;
+        };
+    };
+};

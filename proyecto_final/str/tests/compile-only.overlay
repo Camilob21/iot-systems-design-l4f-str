@@ -1,0 +1,24 @@
+/* Software-only GPIO; never flash this build or use it to select a board pin. */
+#include <zephyr/dt-bindings/gpio/gpio.h>
+
+/ {
+    aliases {
+        l4f-alarm-led = &l4f_alarm_test_led;
+    };
+
+    l4f-alarm-gpio-emulator {
+        compatible = "zephyr,gpio-emul";
+        gpio-controller;
+        #gpio-cells = <2>;
+        ngpios = <1>;
+        status = "okay";
+    };
+
+    l4f-alarm-test-leds {
+        compatible = "gpio-leds";
+
+        l4f_alarm_test_led: alarm-led {
+            gpios = <&{/l4f-alarm-gpio-emulator} 0 GPIO_ACTIVE_HIGH>;
+        };
+    };
+};

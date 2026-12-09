@@ -1,0 +1,16 @@
+/* External alarm LED on GPIO10 of the ESP32-C6-DevKitC-1 (active high). */
+#include <zephyr/dt-bindings/gpio/gpio.h>
+
+/ {
+    aliases {
+        l4f-alarm-led = &l4f_alarm_led;
+    };
+
+    l4f-alarm-leds {
+        compatible = "gpio-leds";
+
+        l4f_alarm_led: alarm-led {
+            gpios = <&gpio0 10 GPIO_ACTIVE_HIGH>;
+        };
+    };
+};
